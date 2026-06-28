@@ -2,13 +2,16 @@ package queue
 
 import (
 	"context"
+	"strconv"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 )
 
 const (
-	JobQueue = "jobs_queue"
-	DLQQueue = "jobs_dlq"
+	JobQueue     = "jobs_queue"
+	DelayedQueue = "delayed_jobs"
+	DLQQueue     = "jobs_dlq"
 )
 
 type Service struct {
@@ -60,4 +63,61 @@ func (s *Service) EnqueueDLQ(
 		DLQQueue,
 		jobID,
 	).Err()
+}
+
+func (s *Service) Schedule(
+	ctx context.Context,
+	jobID string,
+	delay time.Duration,
+) error {
+
+	executeAt := time.Now().
+		Add(delay).
+		Unix()
+
+	return s.client.ZAdd(
+		ctx,
+		DelayedQueue,
+		redis.Z{
+			Score:  float64(executeAt),
+			Member: jobID,
+		},
+	).Err()
+}
+
+func (s *Service) ProcessDelayedJobs(
+	ctx context.Context,
+) {
+
+	now := time.Now().Unix()
+
+	jobs, err := s.client.ZRangeByScore(
+		ctx,
+		DelayedQueue,
+		&redis.ZRangeBy{
+			Min: "-inf",
+			Max: strconv.FormatInt(
+				now,
+				10,
+			),
+		},
+	).Result()
+
+	if err != nil {
+		return
+	}
+
+	for _, jobID := range jobs {
+
+		s.client.ZRem(
+			ctx,
+			DelayedQueue,
+			jobID,
+		)
+
+		s.Enqueue(
+			ctx,
+			jobID,
+		)
+	}
 }

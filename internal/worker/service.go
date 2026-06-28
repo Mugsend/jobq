@@ -87,10 +87,20 @@ func (s *Service) Start(
 
 					} else {
 
-						s.queue.Enqueue(
+						delay := calculateBackoff(
+							jobData.RetryCount,
+						)
+						log.Printf(
+							"retrying %s after %v",
+							jobID,
+							delay,
+						)
+						s.queue.Schedule(
 							ctx,
 							jobID,
+							delay,
 						)
+
 					}
 				}
 
