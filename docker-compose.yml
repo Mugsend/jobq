@@ -1,0 +1,20 @@
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: jobq-postgres
+
+    environment:
+      POSTGRES_USER: jobq
+      POSTGRES_PASSWORD: jobq
+      POSTGRES_DB: jobq
+
+    ports:
+      - "5432:5432"
+  
+  redis:
+    image: redis:8
+    container_name: jobq-redis
+
+    ports:
+      - "6379:6379"
