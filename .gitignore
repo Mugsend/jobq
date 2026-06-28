@@ -1,0 +1,92 @@
+# Binaries
+
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binaries
+
+*.test
+
+# Coverage
+
+*.out
+coverage.out
+
+# Go workspace
+
+go.work
+go.work.sum
+
+# Vendor (uncomment if you use vendoring)
+
+# vendor/
+
+# Environment variables
+
+.env
+.env.local
+.env.production
+
+# Logs
+
+*.log
+logs/
+tmp/
+
+# Build output
+
+bin/
+dist/
+build/
+
+# IDE
+
+.vscode/
+.idea/
+
+# OS files
+
+.DS_Store
+Thumbs.db
+
+# Docker
+
+docker-data/
+postgres-data/
+redis-data/
+
+# Local databases
+
+*.db
+*.sqlite
+*.sqlite3
+
+# Profiling
+
+*.prof
+*.pprof
+
+# Generated files
+
+*.generated.go
+
+# Air (hot reload)
+
+.air.toml
+
+# Delve debugger
+
+__debug_bin
+
+# Prometheus/Grafana data (future)
+
+prometheus-data/
+grafana-data/
+
+# Temporary files
+
+*.tmp
+*.temp
